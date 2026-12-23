@@ -1,0 +1,11 @@
+; Keep the DMA absolute sections in D2 SRAM, outside the application image.
+LR_APP 0x24000000 0x00040000 {
+  ER_APP 0x24000000 0x00040000 {
+    *.o (RESET, +First)
+    *(InRoot$$Sections)
+    .ANY (+RO +XO)
+  }
+  RW_APP 0x24040000 0x00020000 {
+    .ANY (+RW +ZI)
+  }
+}

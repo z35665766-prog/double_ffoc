@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>电机 A 相序与霍尔核对记录</title><style>@page{size:A4;margin:16mm}body{max-width:178mm;margin:10mm auto;color:#192b35;font:15px/1.55 "Microsoft YaHei",sans-serif}h1{font-size:25px}h2{font-size:18px;border-bottom:2px solid #367370;margin:18px 0 8px}table{border-collapse:collapse;width:100%;margin:10px 0}td,th{border:1px solid #829397;padding:6px;text-align:center}th{background:#edf3f2}p{margin:8px 0}.page{break-before:page}@media print{body{margin:0;max-width:none}tr{break-inside:avoid}}</style><h1>电机 A 相序与霍尔核对记录</h1><p>板卡编号 __________　电机型号 __________　固件版本 __________</p><p>日期 __________　操作人 __________　约定正转方向（从轴端看） □ 顺时针　□ 逆时针</p>
+<h2>1　确认三相端子</h2><p>断开功率母线，确认母线已放电。按原理图从 TIM1 输出追踪到栅极驱动器和半桥，再到接线端子。按下表标记电机引线，全程沿用同一组标记。</p>
+<table><tr><th>软件相名</th><th>TIM1 主输出 / 互补输出</th><th>MCU 引脚</th><th>板端丝印 / 电机线色</th></tr><tr><td>U</td><td>CH1 / CH1N</td><td>PE9 / PA7</td><td></td></tr><tr><td>V</td><td>CH2 / CH2N</td><td>PE11 / PB0</td><td></td></tr><tr><td>W</td><td>CH3 / CH3N</td><td>PE13 / PB1</td><td></td></tr></table>
+<h2>2　手转检查霍尔</h2><p>控制板和霍尔正常供电，功率级保持关闭。打开 VOFA 的 I14、I15、I16，按下表从左到右读作三位二进制 ABC。例如 1、0、1 记为 101。</p>
+<table><tr><th>霍尔</th><th>A（最高位）</th><th>B</th><th>C（最低位）</th></tr><tr><td>输入 / VOFA</td><td>PD2 / I14</td><td>PD3 / I15</td><td>PD4 / I16</td></tr></table>
+<p>沿约定正方向缓慢转轴，观察完整的六状态循环。VOFA 约每 10 ms 更新一次，出现跳码时先降低转速复测。记录一个电周期即可。</p>
+<p><b>实测顺序</b>　____ → ____ → ____ → ____ → ____ → ____ → 回到 ____</p>
+<p>固件参考顺序为 001 → 101 → 100 → 110 → 010 → 011。起点可循环平移，反转时顺序颠倒。对当前 120° 霍尔配置，检查六种状态是否齐全、相邻状态是否只变一位、有无持续 000 或 111。</p>
+<p>□ 六状态完整　□ 相邻仅一位变化　□ 反向顺序颠倒　□ 需排查</p>
+<p>异常状态 / 接线备注 __________________________________________________</p>
+<section class="page"><h2>3　用反电动势核对换相表</h2><p>断电并确认母线放电后，将三根电机相线与逆变器断开，保留线标。给霍尔供电，用差分探头同时测 U−V 和 V−W，并同步捕获三路霍尔。普通接地探头的地夹不可分别夹到不同相线。</p>
+<p>沿第 1 页约定的正方向匀速转动。每个霍尔区间取中部，按同一时刻的电压比较三相。正的 U−V 表示 U 高于 V，正的 V−W 表示 V 高于 W；若还需比较 U 和 W，计算 U−W = (U−V) + (V−W)。波形太小或两相无法分辨时，记录“待复测”。</p>
+<p>表中预填的是<b>固件正占空比</b>的换相指令。核对实测最高相是否对应上桥 PWM、最低相是否对应下桥导通、中间相是否对应悬空相。</p>
+<table><tr><th>霍尔 ABC</th><th>上桥 PWM</th><th>下桥导通</th><th>悬空</th><th>实测最高 / 最低</th><th>符合 / 待查</th></tr><tr><td>001</td><td>U</td><td>V</td><td>W</td><td>____ / ____</td><td></td></tr><tr><td>101</td><td>U</td><td>W</td><td>V</td><td>____ / ____</td><td></td></tr><tr><td>100</td><td>V</td><td>W</td><td>U</td><td>____ / ____</td><td></td></tr><tr><td>110</td><td>V</td><td>U</td><td>W</td><td>____ / ____</td><td></td></tr><tr><td>010</td><td>W</td><td>U</td><td>V</td><td>____ / ____</td><td></td></tr><tr><td>011</td><td>W</td><td>V</td><td>U</td><td>____ / ____</td><td></td></tr></table>
+<p>□ 六行全部符合　□ 有不符或待复测，暂缓通电点动</p>
+<p>若不符，记录对应霍尔码、实测最高相和最低相，复核正方向和相线标记。换相表位于 <code>Core/Src/motor_a.c</code> 的 <code>high_phase</code>、<code>low_phase</code>。调整接线或固件后重新填写六行。</p>
+<h2>4　空载点动复核</h2><p>六行通过后，断电接回相线，固定电机并卸载。按电机及驱动板额定值设置电源限流，使用已验证的短时低占空比指令点动，并确保能立即停机。当前固件上电默认停机。</p>
+<p>母线电压 ______ V　限流 ______ A　点动占空比 ______ %　实测方向 __________</p>
+<p>观察起动方向、是否连续平顺以及电源电流。若抖动、堵转或触发限流，立即停止。电机 A 相电流原始值在 I0～I2；I10～I12 显示的是电机 B 的安培值。</p>
+<p><b>结论</b>　□ 通过　□ 需调整　□ 仅完成手转检查　　复核人 __________</p><p>备注 __________________________________________________________________</p></section></html>

@@ -1,0 +1,7 @@
+{
+    "cmake.autoDetectSourceDirectory": false,
+    "cmake.configureOnOpen": false,
+    "EIDE.ARM.ARMCC5.InstallDirectory": "C:/Keil_v5/ARM/ARMCC",
+    "cortex-debug.armToolchainPath": "${env:USERPROFILE}/.eide/tools/gcc_arm/bin",
+    "cortex-debug.JLinkGDBServerPath": "${env:USERPROFILE}/.eide/tools/jlink/JLinkGDBServerCL.exe"
+}
